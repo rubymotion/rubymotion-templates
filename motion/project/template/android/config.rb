@@ -461,7 +461,17 @@ module Motion; module Project
               else
                 ''
               end
-            sh "\"#{bin_exec('android/gen_bridge_metadata')}\" -o \"#{bs_file}\" #{filter_args} \"#{jar_file}\""
+            cmd = "RUBYOPT='' \"#{bin_exec('android/gen_bridge_metadata')}\" -o \"#{bs_file}\" #{filter_args} \"#{jar_file}\""
+            if defined?(Bundler)
+              java_home = ENV['JAVA_HOME']
+              env_method = Bundler.respond_to?(:with_unbundled_env) ? :with_unbundled_env : :with_original_env
+              Bundler.send(env_method) do
+                ENV['JAVA_HOME'] = java_home if java_home
+                sh(cmd)
+              end
+            else
+              sh(cmd)
+            end
           end
           bs_file
         end

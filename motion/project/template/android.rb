@@ -210,7 +210,17 @@ task :build do
     end
 
     r_classes = Dir.glob(classes_dir + '/**/R\$*[a-z]*.class').sort.map { |c| "'#{c}'" }
-    sh "RUBYOPT='' \"#{App.config.bin_exec('android/gen_bridge_metadata')}\" #{r_classes.join(' ')} -o \"#{r_bs}\" "
+    cmd = "RUBYOPT='' \"#{App.config.bin_exec('android/gen_bridge_metadata')}\" #{r_classes.join(' ')} -o \"#{r_bs}\" "
+    if defined?(Bundler)
+      java_home = ENV['JAVA_HOME']
+      env_method = Bundler.respond_to?(:with_unbundled_env) ? :with_unbundled_env : :with_original_env
+      Bundler.send(env_method) do
+        ENV['JAVA_HOME'] = java_home if java_home
+        sh(cmd)
+      end
+    else
+      sh(cmd)
+    end
 
     classes_changed = true
   end
