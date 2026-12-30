@@ -190,7 +190,7 @@ module Motion; module Project
         App.fail "app.ndk_path should point to a valid Android NDK directory. Run 'motion android-setup' to install the latest NDK version."
       end
 
-      if api_version == nil or !File.exist?("#{sdk_path}//platforms/android-#{api_version}")
+      if api_version == nil or !File.exist?("#{sdk_path}/platforms/android-#{api_version}")
         App.fail "The Android SDK installed on your system does not support " + (api_version == nil ? "any API level. Run 'motion android-setup' to install the latest API level." : "API level #{api_version}") + ". Run 'motion android-setup --api_version=#{api_version}' to install it."
       end
 
