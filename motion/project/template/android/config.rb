@@ -190,7 +190,7 @@ module Motion; module Project
         App.fail "app.ndk_path should point to a valid Android NDK directory. Run 'motion android-setup' to install the latest NDK version."
       end
 
-      if api_version == nil or !File.exist?("#{sdk_path}//platforms/android-#{api_version}")
+      if api_version == nil or !File.exist?("#{sdk_path}/platforms/android-#{api_version}")
         App.fail "The Android SDK installed on your system does not support " + (api_version == nil ? "any API level. Run 'motion android-setup' to install the latest API level." : "API level #{api_version}") + ". Run 'motion android-setup --api_version=#{api_version}' to install it."
       end
 
@@ -461,7 +461,17 @@ module Motion; module Project
               else
                 ''
               end
-            sh "\"#{bin_exec('android/gen_bridge_metadata')}\" -o \"#{bs_file}\" #{filter_args} \"#{jar_file}\""
+            cmd = "RUBYOPT='' \"#{bin_exec('android/gen_bridge_metadata')}\" -o \"#{bs_file}\" #{filter_args} \"#{jar_file}\""
+            if defined?(Bundler)
+              java_home = ENV['JAVA_HOME']
+              env_method = Bundler.respond_to?(:with_unbundled_env) ? :with_unbundled_env : :with_original_env
+              Bundler.send(env_method) do
+                ENV['JAVA_HOME'] = java_home if java_home
+                sh(cmd)
+              end
+            else
+              sh(cmd)
+            end
           end
           bs_file
         end
