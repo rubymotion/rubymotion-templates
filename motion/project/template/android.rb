@@ -379,7 +379,13 @@ EOS
 
     # copy over libc++_shared.so to the build directory for apk bundling
     sh "cp \"#{App.config.ndk_path}/toolchains/llvm/prebuilt/darwin-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so\" \"#{app_build_dir}/#{libs_abi_subpath}/libc++_shared.so\""
-    sh "cp -R ./assets/ #{File.join app_build_dir, "obj", "assets/"}"
+    assets_out = File.join(app_build_dir, 'obj', 'assets')
+    mkdir_p assets_out
+    App.config.assets_dirs.flatten.each do |assets_dir|
+      if Dir.exist?(assets_dir) && !Dir.empty?(assets_dir)
+        sh "cp -R \"#{assets_dir}/.\" \"#{assets_out}/\""
+      end
+    end
     libpayload_subpaths << "#{libs_abi_subpath}/libc++_shared.so"
 
     # Copy the lldb server (NDK 28+ uses LLVM).
