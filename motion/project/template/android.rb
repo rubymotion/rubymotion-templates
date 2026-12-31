@@ -690,7 +690,10 @@ EOS
         end
         sh "/usr/bin/jar cMf base.zip manifest dex res lib assets resources.pb"
       end
-      sh "bundletool build-bundle --modules=\"#{File.join(app_build_dir, 'obj', 'base.zip')}\" --output=\"#{archive}\""
+      # Keep native libraries extracted on disk so RubyMotion's runtime can open libpayload.so when building Ruby backtraces.
+      bundle_config = File.join(app_build_dir, 'obj', 'BundleConfig.json')
+      File.write(bundle_config, '{ "optimizations": { "uncompressNativeLibraries": { "enabled": false } } }')
+      sh "bundletool build-bundle --modules=\"#{File.join(app_build_dir, 'obj', 'base.zip')}\" --config=\"#{bundle_config}\" --output=\"#{archive}\""
 
       App.info 'Sign', archive
       sh "/usr/bin/jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore \"#{keystore}\" \"#{archive}\" \"#{App.config.release_keystore_alias}\" -tsa http://timestamp.digicert.com"
