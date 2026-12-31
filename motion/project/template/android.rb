@@ -609,13 +609,16 @@ EOS
       # Use d8 for build tools 35+ instead of deprecated dx
       d8_binary_location = File.join(App.config.build_tools_dir, "d8")
       dex_output_dir = File.join(app_build_dir, 'dex_output')
+      FileUtils.rm_rf dex_output_dir
       mkdir_p dex_output_dir
       # d8 needs JAR files or class files. Create a JAR from the classes directory to handle inner classes properly
       classes_jar = File.join(app_build_dir, 'classes.jar')
       sh "/usr/bin/jar cf \"#{classes_jar}\" -C \"#{classes_dir}\" ."
-      sh "\"#{d8_binary_location}\" --min-api #{App.config.api_version} --output \"#{dex_output_dir}\" \"#{classes_jar}\" #{vendored_jars.compact.map{ |x| "'#{x}'" }.join(' ')}"
-      # d8 creates classes.dex in the output directory, move it to the expected location
-      sh "mv \"#{File.join(dex_output_dir, 'classes.dex')}\" \"#{dex_classes}\""
+      d8_flags = App.config.development? ? '' : '--release '
+      sh "\"#{d8_binary_location}\" #{d8_flags}--min-api #{App.config.api_version} --output \"#{dex_output_dir}\" \"#{classes_jar}\" #{vendored_jars.compact.map{ |x| "'#{x}'" }.join(' ')}"
+      # d8 writes classes.dex (and classes2.dex, ... for multidex); move all generated dex files to the build dir
+      FileUtils.rm_f Dir.glob(File.join(app_build_dir, 'classes*.dex'))
+      FileUtils.mv Dir.glob(File.join(dex_output_dir, 'classes*.dex')).sort, app_build_dir
     end
   end
 
